@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFFY 3.0 | Cryin' - Aerosmith</title>
+    
+    <!-- Fonts: Outfit (UI), Rock Salt (Rebel), Share Tech Mono (Retro) -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Rock+Salt&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            bg: '#0f0f11', /* Leather Black */
+                            panel: '#1a1a1c',
+                            pink: '#ff007f', /* Neon Pink */
+                            blue: '#00f3ff', /* Cyber Blue */
+                            white: '#f8fafc',
+                            border: '#27272a'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        rebel: ['"Rock Salt"', 'cursive'],
+                        mono: ['"Share Tech Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #0f0f11; color: #f8fafc; overflow: hidden; 
+            font-family: 'Outfit', sans-serif; user-select: none; 
+        }
+
+        /* 90s RETRO BACKGROUNDS */
+        .neon-glow {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255, 0, 127, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(0, 243, 255, 0.1) 0%, transparent 50%);
+        }
+        .retro-grid {
+            position: fixed; bottom: -20%; left: -50%; right: -50%; height: 70vh;
+            background-image:
+                linear-gradient(rgba(255, 0, 127, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.2) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(600px) rotateX(70deg);
+            transform-origin: top;
+            z-index: 1; pointer-events: none;
+            opacity: 0.4;
+        }
+        .scanlines {
+            position: fixed; inset: 0; z-index: 50; pointer-events: none;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15));
+            background-size: 100% 4px;
+            opacity: 0.6;
+        }
+
+        /* SLIDE SYSTEM */
+        .slide-container { display: flex; flex-direction: column; overflow-y: auto; height: calc(100vh - 100px); scroll-behavior: smooth; position: relative; z-index: 10; }
+        .slide { display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; transition: opacity 0.5s ease; }
+        .slide.active { display: flex; opacity: 1; animation: neonFlicker 0.8s ease-out forwards; }
+        .slide::before, .slide::after { content: ''; margin: auto; }
+
+        @keyframes neonFlicker {
+            0% { opacity: 0; filter: brightness(0.5) hue-rotate(90deg); }
+            50% { opacity: 0.5; filter: brightness(1.5) hue-rotate(-45deg); }
+            100% { opacity: 1; filter: brightness(1) hue-rotate(0deg); }
+        }
+
+        /* UI ELEMENTS */
+        .diner-panel {
+            background: rgba(26, 26, 28, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 127, 0.2);
+            border-bottom: 3px solid #ff007f;
+            border-radius: 8px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.9), 0 0 20px rgba(255,0,127,0.15);
+            position: relative;
+        }
+
+        /* ACTIVE VOCABULARY (Match The Tape) */
+        .vocab-tape {
+            background: #e2e8f0; color: #0f0f11; padding: 10px 20px; border-radius: 4px;
+            font-family: 'Share Tech Mono', monospace; font-weight: bold; font-size: 14px;
+            text-transform: uppercase; cursor: pointer; transition: all 0.3s;
+            border: 2px solid #94a3b8; box-shadow: 3px 3px 0px rgba(0,0,0,0.5);
+            position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .vocab-tape::before, .vocab-tape::after { content: ''; width: 8px; height: 8px; background: #0f0f11; border-radius: 50%; }
+        .vocab-tape:hover { transform: translateY(-2px); box-shadow: 5px 5px 0px rgba(255,0,127,0.5); border-color: #ff007f; }
+        .vocab-tape.selected { background: #ff007f; color: white; border-color: #ff007f; box-shadow: 0 0 15px rgba(255,0,127,0.8); transform: scale(1.05); }
+        .vocab-tape.used { opacity: 0.3; pointer-events: none; filter: grayscale(1); box-shadow: none; transform: scale(0.95); }
+
+        .polaroid-dropzone {
+            background: #f8fafc; padding: 12px 12px 35px 12px; border-radius: 2px;
+            border: 1px solid #d1d5db; color: #0f0f11; cursor: pointer;
+            transition: all 0.4s ease; position: relative; overflow: hidden;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.8);
+        }
+        .polaroid-dropzone:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); border-color: #00f3ff; }
+        .polaroid-img { width: 100%; aspect-ratio: 1/1; background: #1a1a1c; border: 1px solid #3f3f46; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; position: relative; overflow: hidden; }
+        .polaroid-emoji { filter: grayscale(1) opacity(0.3); transition: all 0.5s ease; color: #00f3ff; }
+        
+        .drop-slot {
+            position: absolute; bottom: 8px; left: 10px; right: 10px; height: 24px;
+            border: 2px dashed #94a3b8; border-radius: 2px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #94a3b8;
+            text-transform: uppercase; transition: all 0.3s;
+        }
+        .polaroid-dropzone:hover .drop-slot { border-color: #00f3ff; color: #00f3ff; background: rgba(0, 243, 255, 0.1); }
+
+        .polaroid-dropzone.matched { pointer-events: none; border-color: #00f3ff; box-shadow: 0 0 20px rgba(0,243,255,0.4); transform: rotate(-2deg); }
+        .polaroid-dropzone.matched .polaroid-emoji { filter: grayscale(0) opacity(1); transform: scale(1.2); }
+        .polaroid-dropzone.matched .drop-slot { border: 2px solid #00f3ff; background: #00f3ff; color: #0f0f11; font-weight: bold; font-size: 12px; }
+
+        /* BUTTONS */
+        .btn-neon {
+            background: transparent; color: #ff007f; font-family: 'Outfit', sans-serif; font-weight: 800;
+            padding: 14px 32px; border-radius: 4px; transition: all 0.3s; text-transform: uppercase; letter-spacing: 2px;
+            border: 2px solid #ff007f; box-shadow: 0 0 10px rgba(255,0,127,0.3), inset 0 0 10px rgba(255,0,127,0.1);
+        }
+        .btn-neon:hover { background: #ff007f; color: #ffffff; box-shadow: 0 0 20px rgba(255,0,127,0.6), inset 0 0 15px rgba(255,255,255,0.4); transform: scale(1.05); }
+
+        .btn-cyber {
+            background: #00f3ff; color: #0f0f11; font-family: 'Outfit', sans-serif; font-weight: 800;
+            padding: 14px 32px; border-radius: 4px; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px;
+            border: 1px solid #00f3ff; box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+        .btn-cyber:hover { background: #ffffff; box-shadow: 0 0 25px rgba(255, 255, 255, 0.8); transform: translateY(-2px); }
+
+        .rec-glow { animation: recPulse 1.5s infinite; }
+        @keyframes recPulse { 0% { box-shadow: 0 0 5px rgba(255, 0, 127, 0.5); } 50% { box-shadow: 0 0 20px rgba(255, 0, 127, 0.9); } 100% { box-shadow: 0 0 5px rgba(255, 0, 127, 0.5); } }
+
+        .shake { animation: shake 0.4s both; border-color: #ff007f !important; color: #ff007f !important; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+
+        /* THE JUKEBOX (Grammar Metaphor) */
+        .lever-container { width: 140px; height: 60px; background: #27272a; border: 2px solid #3f3f46; border-radius: 30px; position: relative; cursor: pointer; display: flex; align-items: center; padding: 0 5px; box-shadow: inset 0 5px 15px rgba(0,0,0,0.8); }
+        .lever-knob { width: 46px; height: 46px; background: #00f3ff; border-radius: 50%; z-index: 10; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 0 15px rgba(0, 243, 255, 0.8); }
+        .lever-state-left .lever-knob { transform: translateX(0); background: #00f3ff; box-shadow: 0 0 15px rgba(0, 243, 255, 0.8); }
+        .lever-state-right .lever-knob { transform: translateX(80px); background: #ff007f; box-shadow: 0 0 20px rgba(255,0,127,0.9); }
+
+        /* LYRIC HACKER */
+        .lyric-hl { color: #a1a1aa; cursor: pointer; border-bottom: 2px dotted #52525b; transition: 0.3s; padding: 0 4px; }
+        .lyric-hl:hover { color: #ff007f; text-shadow: 0 0 10px rgba(255,0,127,0.4); border-bottom-color: #ff007f; }
+        .lyric-hl.active { color: #ffffff; background: #ff007f; border-bottom: 2px solid #ff007f; text-shadow: none; font-weight: bold; border-radius: 2px; }
+
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .vinyl-spin { animation: spin 4s linear infinite; }
+        .paused { animation-play-state: paused; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        .drawer-left { transform: translateX(-100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .drawer-left.open { transform: translateX(0); }
+    </style>
+</head>
+<body class="h-screen w-screen relative overflow-hidden flex flex-col">
+
+    <div class="retro-grid"></div>
+    <div class="neon-glow"></div>
+    <div class="leather-texture"></div>
+    <div class="scanlines"></div>
+
+    <!-- TEACHER TOOLSET -->
+    <aside id="teacher-panel" class="fixed top-0 left-0 h-full w-full md:w-[450px] bg-neon-bg border-r border-neon-border z-[60] drawer-left flex flex-col shadow-[20px_0_50px_rgba(0,0,0,0.9)] pb-[100px]">
+        <div class="p-6 border-b border-neon-border flex justify-between items-center bg-[#111]">
+            <h2 class="font-rebel text-lg text-neon-pink uppercase"><i class="fa-solid fa-guitar mr-2"></i>Director</h2>
+            <button onclick="toggleTeacher()" class="text-gray-500 hover:text-white text-2xl"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="p-6 border-b border-neon-border bg-[#18181b]">
+            <p class="text-[10px] font-mono text-gray-400 uppercase font-bold tracking-widest mb-4">Instant Applause</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="praise('ROCK ON!')" class="bg-transparent border border-neon-pink text-neon-pink py-3 text-sm font-bold rounded hover:bg-neon-pink hover:text-white transition-colors font-sans tracking-wider uppercase">ROCK ON</button>
+                <button onclick="praise('AWESOME!')" class="bg-transparent border border-neon-blue text-neon-blue py-3 text-sm font-bold rounded hover:bg-neon-blue hover:text-[#0f0f11] transition-colors font-sans tracking-wider uppercase">AWESOME</button>
+            </div>
+        </div>
+
+        <div class="flex-1 p-6 relative flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <p class="text-[10px] font-mono text-gray-400 uppercase font-bold tracking-widest">Teacher Notes</p>
+                <button onclick="document.getElementById('notes').value=''" class="text-xs text-neon-pink hover:text-white font-bold uppercase"><i class="fa-solid fa-trash mr-1"></i></button>
+            </div>
+            <textarea id="notes" class="flex-1 w-full bg-[#111] border border-neon-border rounded p-4 text-white font-mono text-base leading-relaxed resize-none focus:outline-none focus:border-neon-pink shadow-inner" placeholder="Log A2 grammar mistakes (Past vs Present Continuous) here..."></textarea>
+        </div>
+    </aside>
+
+    <!-- PRAISE OVERLAY -->
+    <div id="praise-overlay" class="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <h1 id="praise-text" class="text-6xl md:text-8xl font-black font-rebel text-white tracking-widest uppercase drop-shadow-[0_0_30px_rgba(255,0,127,0.8)] transform scale-50 transition-transform duration-500">ROCK ON!</h1>
+    </div>
+
+    <!-- MAIN SLIDE CONTAINER -->
+    <main id="stage" class="flex-1 overflow-y-auto hide-scroll pb-32 slide-container">
+        
+        <!-- TRACK 01: COVER -->
+        <section class="slide active">
+            <div class="diner-panel p-10 max-w-4xl w-full flex flex-col md:flex-row items-center gap-12 relative overflow-visible">
+                <div class="relative w-64 h-64 md:w-80 md:h-80 shrink-0 group">
+                    <div class="absolute inset-y-0 right-0 w-full h-full rounded-full bg-[#050505] border-8 border-[#111] flex items-center justify-center vinyl-spin shadow-2xl transition-transform duration-700 group-hover:translate-x-12 z-10">
+                        <div class="w-24 h-24 rounded-full bg-neon-pink border-4 border-[#111] flex flex-col items-center justify-center shadow-inner relative z-10 opacity-90">
+                            <div class="w-4 h-4 rounded-full bg-black"></div>
+                            <span class="text-[8px] font-black font-mono mt-2 uppercase text-white opacity-80">AEROSMITH</span>
+                        </div>
+                        <div class="absolute inset-2 rounded-full border border-white/5"></div>
+                        <div class="absolute inset-6 rounded-full border border-white/5"></div>
+                    </div>
+                    <!-- Updated Cover Image -->
+                    <img src="https://akamai.sscdn.co/uploadfile/letras/albuns/1/6/1/4/2021664571093.jpg" alt="Cryin Cover" class="absolute inset-0 w-full h-full object-cover rounded shadow-[0_0_40px_rgba(0,243,255,0.4)] border-2 border-neon-blue z-20 transition-transform duration-700 group-hover:scale-105">
+                </div>
+                <div class="text-center md:text-left z-30">
+                    <span class="bg-neon-pink text-white px-3 py-1 font-bold text-[10px] font-mono tracking-widest rounded mb-4 inline-block uppercase shadow-[0_0_10px_rgba(255,0,127,0.5)]">A2 Pre-Intermediate</span>
+                    <h1 class="text-5xl md:text-7xl font-sans font-black leading-tight mb-2 tracking-tighter text-white uppercase drop-shadow-[0_0_10px_rgba(0,243,255,0.5)]">Cryin'</h1>
+                    <p class="text-xl text-neon-blue font-mono uppercase tracking-[0.2em] mb-8 border-b border-[#333] pb-4 inline-block">Aerosmith</p>
+                    
+                    <div class="space-y-3 font-mono text-xs text-gray-300">
+                        <p><strong class="text-white">Grammar:</strong> Past Simple vs. Present Continuous</p>
+                        <p><strong class="text-white">Theme:</strong> Emotions, Change, Breakups</p>
+                        <p><strong class="text-white">Mission:</strong> Tell a Story of Change</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 02: BRIEFING -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 02: The Briefing</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase drop-shadow-[0_0_15px_rgba(0,243,255,0.4)]">Then vs. Now</h1>
+            
+            <div class="diner-panel p-10 md:p-14 w-full max-w-4xl mx-auto text-left relative">
+                <div class="flex items-center gap-4 mb-8 border-b border-neon-border pb-6">
+                    <i class="fa-solid fa-clock-rotate-left text-3xl text-neon-blue drop-shadow-[0_0_10px_rgba(0,243,255,0.6)]"></i>
+                    <h3 class="font-sans font-bold text-2xl text-white uppercase tracking-widest">Grammar Focus</h3>
+                </div>
+                <div class="space-y-6 text-xl leading-relaxed text-gray-300 font-sans">
+                    <p>In this lesson, we will talk about how things change.</p>
+                    <div class="bg-black p-6 rounded border border-neon-border text-lg font-mono shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]">
+                        We use the <strong class="text-neon-blue font-bold text-shadow">Past Simple</strong> for finished actions in the past. We use the <strong class="text-neon-pink font-bold text-shadow">Present Continuous</strong> for actions happening right now.<br><br>
+                        <span class="text-white text-sm">"She <u class="decoration-neon-blue">cried</u> yesterday." [THEN]<br>"She <u class="decoration-neon-pink">is smiling</u> today." [NOW]</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 03: VIBE CHECK -->
+        <section class="slide">
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-8 text-center tracking-widest uppercase drop-shadow-[0_0_15px_rgba(255,0,127,0.4)]">The Breakup</h1>
+            <p class="text-xl font-sans text-gray-300 mb-12 text-center max-w-3xl">When you are sad about a breakup or a bad day, what makes you feel better?</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
+                <button onclick="vibe(this, 'Music')" class="diner-panel p-8 text-center hover:border-neon-pink transition-all btn-outline group border border-[#27272a]">
+                    <i class="fa-solid fa-headphones text-4xl text-gray-500 group-hover:text-neon-pink mb-4 transition-colors"></i>
+                    <p class="text-xl font-sans font-bold text-white uppercase tracking-wider">Loud Music</p>
+                    <p class="text-xs font-mono text-gray-500 mt-2 uppercase">Rock and Roll</p>
+                </button>
+                <button onclick="vibe(this, 'Friends')" class="diner-panel p-8 text-center hover:border-neon-pink transition-all btn-outline group border border-[#27272a]">
+                    <i class="fa-solid fa-user-group text-4xl text-gray-500 group-hover:text-neon-pink mb-4 transition-colors"></i>
+                    <p class="text-xl font-sans font-bold text-white uppercase tracking-wider">Good Friends</p>
+                    <p class="text-xs font-mono text-gray-500 mt-2 uppercase">Talk and laugh</p>
+                </button>
+                <button onclick="vibe(this, 'Makeover')" class="diner-panel p-8 text-center hover:border-neon-pink transition-all btn-outline group border border-[#27272a]">
+                    <i class="fa-solid fa-scissors text-4xl text-gray-500 group-hover:text-neon-pink mb-4 transition-colors"></i>
+                    <p class="text-xl font-sans font-bold text-white uppercase tracking-wider">A New Look</p>
+                    <p class="text-xs font-mono text-gray-500 mt-2 uppercase">Change your style</p>
+                </button>
+            </div>
+            <div id="vibe-hub" class="hidden mt-10 p-6 bg-[#111] rounded border-l-4 border-neon-pink w-full max-w-5xl text-left shadow-[0_0_15px_rgba(255,0,127,0.2)]">
+                <p class="text-neon-pink font-mono text-[10px] font-bold uppercase mb-2 tracking-widest">Mic is Live</p>
+                <p class="text-xl font-sans text-white">Tell your teacher! Say: "When I am sad, I usually..."</p>
+            </div>
+        </section>
+
+        <!-- TRACK 04: TRIVIA -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 04: Pop Culture</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-10 tracking-widest text-center uppercase">The 90s Icon</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+                <div class="diner-panel p-8 flex flex-col justify-center border-l-4 border-neon-blue">
+                    <p class="text-xl font-sans text-gray-300 leading-relaxed mb-6">The girl in the music video is Alicia Silverstone. After this video, she became very famous and starred in a classic 90s movie.</p>
+                    <p class="text-sm font-mono text-neon-blue uppercase">What is the name of her famous movie?</p>
+                </div>
+                <div class="flex flex-col gap-4">
+                    <button onclick="checkTrivia(this, false)" class="diner-panel p-6 text-left hover:bg-[#222] transition-colors border border-[#333]">
+                        <span class="font-sans font-bold text-lg text-gray-400 uppercase tracking-wider">A. Mean Girls</span>
+                    </button>
+                    <button onclick="checkTrivia(this, true)" class="diner-panel p-6 text-left hover:bg-[#222] transition-colors border border-[#333]">
+                        <span class="font-sans font-bold text-lg text-gray-400 uppercase tracking-wider">B. Clueless</span>
+                    </button>
+                    <button onclick="checkTrivia(this, false)" class="diner-panel p-6 text-left hover:bg-[#222] transition-colors border border-[#333]">
+                        <span class="font-sans font-bold text-lg text-gray-400 uppercase tracking-wider">C. The Matrix</span>
+                    </button>
+                </div>
+            </div>
+            <div id="trivia-hub" class="hidden mt-8 w-full max-w-5xl text-left bg-[#111] p-6 border border-[#333] rounded shadow-[0_0_15px_rgba(0,243,255,0.2)]">
+                <p class="text-gray-200 font-sans text-lg">Correct! "Clueless" (As Patricinhas de Beverly Hills) made her a massive star in 1995. But she started her career as the rebellious girl in Aerosmith videos!</p>
+            </div>
+        </section>
+
+        <!-- TRACK 05: PRE-LISTENING (DEEP DIVE) -->
+        <section class="slide">
+            <h1 class="font-sans font-black text-3xl md:text-5xl text-white mb-6 tracking-widest text-center bg-neon-pink px-8 py-3 uppercase inline-block shadow-[0_0_20px_rgba(255,0,127,0.6)] rounded-sm">Deep Dive</h1>
+            <p class="text-2xl font-sans text-gray-300 mb-12 text-center max-w-4xl">Changing your style.</p>
+            
+            <div class="diner-panel p-10 md:p-14 w-full max-w-4xl mx-auto border-t-4 border-neon-blue text-center shadow-2xl">
+                <p class="font-sans font-bold text-3xl text-white leading-tight mb-8 tracking-wider">"When people are hurt, they often want to change how they look. They cut their hair or buy new clothes. Why?"</p>
+                <div class="h-px w-full bg-[#333] mb-8"></div>
+                <p class="font-mono text-neon-blue text-sm uppercase tracking-widest drop-shadow-[0_0_5px_rgba(0,243,255,0.8)]">A New Identity</p>
+            </div>
+        </section>
+
+        <!-- TRACK 06: ACTIVE VOCABULARY I (MATCH THE TAPE) -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 06: Lexicon</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-6 tracking-widest text-center uppercase drop-shadow-[0_0_10px_rgba(0,243,255,0.5)]">Load The Tapes I</h1>
+            <p class="font-mono text-gray-400 text-xs mb-10 text-center uppercase tracking-widest">Select a tape, then click a photo to drop it in.</p>
+
+            <div class="w-full max-w-5xl mx-auto flex flex-col md:flex-row gap-10 items-center justify-center">
+                <!-- Tapes (Words) -->
+                <div class="flex flex-row md:flex-col gap-4 w-full md:w-1/4 justify-center">
+                    <button class="vocab-tape" id="tape-cry" onclick="pickVocab(this, 'TO CRY')">TO CRY</button>
+                    <button class="vocab-tape" id="tape-meet" onclick="pickVocab(this, 'TO MEET')">TO MEET</button>
+                </div>
+
+                <!-- Dropzones (Images) -->
+                <div class="flex flex-row gap-6 w-full md:w-3/4 justify-center">
+                    <div class="polaroid-dropzone w-48" onclick="dropVocab(this, 'TO CRY', 'vocab-hub-1', 'To Cry', 'To produce tears from your eyes because you are sad.', 'When was the last time you cried at a movie?')">
+                        <div class="polaroid-img"><i class="fa-solid fa-face-sad-cry polaroid-emoji"></i></div>
+                        <div class="drop-slot">Click to place tape</div>
+                    </div>
+                    <div class="polaroid-dropzone w-48" onclick="dropVocab(this, 'TO MEET', 'vocab-hub-1', 'To Meet', 'To see and speak to someone for the first time.', 'Where did you meet your best friend?')">
+                        <div class="polaroid-img"><i class="fa-solid fa-handshake polaroid-emoji"></i></div>
+                        <div class="drop-slot">Click to place tape</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Follow-up Question Hub (Appears after successful match) -->
+            <div id="vocab-hub-1" class="hidden mt-10 w-full max-w-4xl text-left diner-panel p-6 border-l-4 border-neon-blue">
+                <p class="text-white font-sans font-black text-2xl mb-1 tracking-wider uppercase" id="hub-title-1">Word</p>
+                <p class="text-gray-300 font-sans text-lg mb-4" id="hub-def-1">Definition</p>
+                <div class="bg-[#0a0a0a] p-4 border border-[#333] rounded">
+                    <span class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-widest block mb-2">Discuss Now</span>
+                    <p class="text-white font-sans font-bold text-xl" id="hub-q-1">Question</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 07: DEBATE I -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 07: Discussion</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-10 tracking-widest text-center uppercase">Discussion I</h1>
+            
+            <div class="w-full max-w-4xl mx-auto">
+                <div class="diner-panel p-10 border-l-4 border-neon-blue shadow-[0_0_20px_rgba(0,243,255,0.2)]">
+                    <p class="font-sans font-bold text-3xl mb-4 tracking-wider text-white uppercase">Crying</p>
+                    <p class="font-sans text-gray-300 text-xl leading-relaxed mb-6">Some people cry easily, and some people never cry.</p>
+                    <p class="font-sans font-bold text-neon-blue text-2xl drop-shadow-[0_0_5px_rgba(0,243,255,0.4)]">Do you think crying is a sign of weakness or a sign of strength? Why?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 08: ACTIVE VOCABULARY II (MATCH THE TAPE) -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-pink text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 08: Lexicon</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-6 tracking-widest text-center uppercase drop-shadow-[0_0_10px_rgba(255,0,127,0.5)]">Load The Tapes II</h1>
+            <p class="font-mono text-gray-400 text-xs mb-10 text-center uppercase tracking-widest">Select a tape, then click a photo to drop it in.</p>
+
+            <div class="w-full max-w-5xl mx-auto flex flex-col md:flex-row gap-10 items-center justify-center">
+                <!-- Tapes -->
+                <div class="flex flex-row md:flex-col gap-4 w-full md:w-1/4 justify-center">
+                    <button class="vocab-tape border-[#ff007f] text-[#ff007f] hover:bg-[#ff007f]" id="tape-forget" onclick="pickVocab(this, 'TO FORGET')">TO FORGET</button>
+                    <button class="vocab-tape border-[#ff007f] text-[#ff007f] hover:bg-[#ff007f]" id="tape-change" onclick="pickVocab(this, 'TO CHANGE')">TO CHANGE</button>
+                </div>
+
+                <!-- Dropzones -->
+                <div class="flex flex-row gap-6 w-full md:w-3/4 justify-center">
+                    <div class="polaroid-dropzone w-48 hover:border-[#ff007f] hover:shadow-[0_0_20px_rgba(255,0,127,0.4)]" onclick="dropVocab(this, 'TO FORGET', 'vocab-hub-2', 'To Forget', 'To stop thinking about someone or something; not remember.', 'Is it easy to forget a bad memory?')">
+                        <div class="polaroid-img"><i class="fa-solid fa-eraser polaroid-emoji text-[#ff007f]"></i></div>
+                        <div class="drop-slot text-[#ff007f] border-[#ff007f]">Click to place tape</div>
+                    </div>
+                    <div class="polaroid-dropzone w-48 hover:border-[#ff007f] hover:shadow-[0_0_20px_rgba(255,0,127,0.4)]" onclick="dropVocab(this, 'TO CHANGE', 'vocab-hub-2', 'To Change', 'To make someone or something different.', 'Do you like to change your hair style?')">
+                        <div class="polaroid-img"><i class="fa-solid fa-scissors polaroid-emoji text-[#ff007f]"></i></div>
+                        <div class="drop-slot text-[#ff007f] border-[#ff007f]">Click to place tape</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="vocab-hub-2" class="hidden mt-10 w-full max-w-4xl text-left diner-panel p-6 border-l-4 border-neon-pink">
+                <p class="text-white font-sans font-black text-2xl mb-1 tracking-wider uppercase" id="hub-title-2">Word</p>
+                <p class="text-gray-300 font-sans text-lg mb-4" id="hub-def-2">Definition</p>
+                <div class="bg-[#0a0a0a] p-4 border border-[#333] rounded">
+                    <span class="font-mono text-neon-pink text-[10px] font-bold uppercase tracking-widest block mb-2">Discuss Now</span>
+                    <p class="text-white font-sans font-bold text-xl" id="hub-q-2">Question</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 09: DEBATE II -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-pink text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 09: Discussion</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-10 tracking-widest text-center uppercase">Discussion II</h1>
+            
+            <div class="w-full max-w-4xl mx-auto">
+                <div class="diner-panel p-10 border-l-4 border-neon-pink shadow-[0_0_20px_rgba(255,0,127,0.2)]">
+                    <p class="font-sans font-bold text-3xl mb-4 tracking-wider text-white uppercase">To Forget</p>
+                    <p class="font-sans text-gray-300 text-xl leading-relaxed mb-6">The song says: "Now I'm trying to forget you."</p>
+                    <p class="font-sans font-bold text-neon-pink text-2xl drop-shadow-[0_0_5px_rgba(255,0,127,0.5)]">Can you really choose to forget someone, or does it just take time?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 10: VISUAL MISSION -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 10: Pre-Screening</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">Visual Mission</h1>
+            
+            <div class="diner-panel p-10 md:p-14 w-full max-w-4xl mx-auto text-center border-t-2 border-[#555]">
+                <i class="fa-solid fa-eye text-5xl text-neon-blue mb-8 drop-shadow-[0_0_10px_rgba(0,243,255,0.6)]"></i>
+                <p class="font-sans font-bold text-2xl md:text-3xl text-white leading-tight mb-8">"Watch the video. The girl is very sad, and then she decides to change. Watch what she does to her body and her hair to show she is strong now."</p>
+                <button onclick="document.getElementById('vis-hub').classList.remove('hidden'); shootConfetti();" class="btn-cyber mt-4 text-sm">Got it!</button>
+            </div>
+            <div id="vis-hub" class="hidden mt-10 w-full max-w-4xl bg-[#111] p-6 border border-[#333] text-left rounded shadow-lg">
+                <p class="font-mono text-gray-300 text-lg">She gets a belly button piercing (um piercing no umbigo) and jumps off a bridge with a bungee cord!</p>
+            </div>
+        </section>
+
+        <!-- TRACK 11: THE VIDEO -->
+        <section class="slide h-full">
+            <div class="flex justify-between items-end w-full max-w-5xl mb-6">
+                <div>
+                    <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-2">Track 11</h2>
+                    <h1 class="font-sans font-black text-3xl md:text-4xl text-white uppercase tracking-widest drop-shadow-[0_0_10px_rgba(0,243,255,0.4)]">MTV Video</h1>
+                </div>
+                <span class="bg-neon-pink text-white px-2 py-1 font-bold text-[10px] font-mono tracking-widest rounded-sm uppercase shadow-[0_0_10px_rgba(255,0,127,0.5)]">PLAYING</span>
+            </div>
+            
+            <div class="w-full max-w-5xl overflow-hidden border-2 border-neon-blue shadow-[0_0_40px_rgba(0,243,255,0.3)] relative aspect-video bg-black rounded-lg">
+                <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/qfNmyxV2Ncw?rel=0" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <!-- TRACK 12: FACT CHECK -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 12: Verification</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-10 tracking-widest text-center uppercase">Fact Check</h1>
+            
+            <div class="diner-panel p-10 w-full max-w-4xl mx-auto text-center border-t-2 border-[#333]">
+                <p class="font-sans text-2xl text-white mb-10 leading-relaxed">
+                    "At the end of the video, she jumps off the bridge because she is still crying and sad about the boy."
+                </p>
+                <div class="flex gap-6 justify-center">
+                    <button onclick="checkTF(this, false, 'tf-hub')" class="btn-cyber">True</button>
+                    <button onclick="checkTF(this, true, 'tf-hub')" class="btn-cyber">False</button>
+                </div>
+            </div>
+            <div id="tf-hub" class="hidden mt-8 w-full max-w-4xl bg-[#111] p-6 border-l-4 border-neon-pink text-left shadow-[0_0_15px_rgba(255,0,127,0.2)]">
+                <p class="text-white text-lg font-sans">False! She jumps, but she has a bungee cord! She smiles and shows him the finger. She is not sad anymore!</p>
+            </div>
+        </section>
+
+        <!-- TRACK 13: LYRIC HACKER I -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 13</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-6 tracking-widest text-center uppercase">Jukebox I</h1>
+            <p class="font-mono text-gray-400 text-xs mb-10 text-center uppercase tracking-widest">Click the dashed text</p>
+
+            <div class="w-full max-w-4xl mx-auto diner-panel p-10 md:p-14 text-center border-l-4 border-neon-blue">
+                <div class="space-y-6 text-3xl font-mono text-gray-300 leading-relaxed">
+                    <p>I <span class="lyric-hl" onclick="hackLyric(this, 'lh-1')">was cryin'</span></p>
+                    <p>When I <span class="lyric-hl" onclick="hackLyric(this, 'lh-2')">met you</span></p>
+                </div>
+
+                <div id="lh-1" class="hidden mt-10 bg-[#0a0a0a] p-6 rounded text-left border border-[#333]">
+                    <span class="font-mono text-neon-blue font-bold text-[10px] uppercase tracking-widest">Past Action</span>
+                    <p class="text-white font-sans text-xl mt-2">She was sad in the past. (Past Continuous)</p>
+                </div>
+                <div id="lh-2" class="hidden mt-10 bg-[#0a0a0a] p-6 rounded text-left border border-[#333]">
+                    <span class="font-mono text-neon-blue font-bold text-[10px] uppercase tracking-widest">Past Simple</span>
+                    <p class="text-white font-sans text-xl mt-2">The verb "meet" in the past is "met". A finished action.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 14: LYRIC HACKER II -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-pink text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 14</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-6 tracking-widest text-center uppercase">Jukebox II</h1>
+
+            <div class="w-full max-w-4xl mx-auto diner-panel p-10 md:p-14 text-center border-l-4 border-neon-pink">
+                <div class="space-y-6 text-3xl font-mono text-gray-300 leading-relaxed">
+                    <p>Now <span class="lyric-hl" onclick="hackLyric(this, 'lh-3')">I'm tryin'</span></p>
+                    <p>To <span class="lyric-hl" onclick="hackLyric(this, 'lh-4')">forget you</span></p>
+                </div>
+
+                <div id="lh-3" class="hidden mt-10 bg-[#0a0a0a] p-6 rounded text-left border border-[#333]">
+                    <span class="font-mono text-neon-pink font-bold text-[10px] uppercase tracking-widest">Present Action</span>
+                    <p class="text-white font-sans text-xl mt-2">"I am trying" (I'm tryin'). This is happening NOW. (Present Continuous)</p>
+                </div>
+                <div id="lh-4" class="hidden mt-10 bg-[#0a0a0a] p-6 rounded text-left border border-[#333]">
+                    <span class="font-mono text-neon-pink font-bold text-[10px] uppercase tracking-widest">The Goal</span>
+                    <p class="text-white font-sans text-xl mt-2">She wants to erase him from her memory.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 15: LYRIC HACKER III -->
+        <section class="slide">
+            <h2 class="font-mono text-white text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 15</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-6 tracking-widest text-center uppercase">Jukebox III</h1>
+
+            <div class="w-full max-w-4xl mx-auto diner-panel p-10 md:p-14 text-center border-l-4 border-white">
+                <div class="space-y-6 text-3xl font-mono text-gray-300 leading-relaxed">
+                    <p>Your love is <span class="lyric-hl" onclick="hackLyric(this, 'lh-5')">sweet</span></p>
+                    <p><span class="lyric-hl" onclick="hackLyric(this, 'lh-6')">misery</span></p>
+                </div>
+
+                <div id="lh-5" class="hidden mt-10 bg-[#0a0a0a] p-6 rounded text-left border border-[#333]">
+                    <span class="font-mono text-white font-bold text-[10px] uppercase tracking-widest">Good</span>
+                    <p class="text-white font-sans text-xl mt-2">Sweet = Something good, like sugar or candy.</p>
+                </div>
+                <div id="lh-6" class="hidden mt-10 bg-[#0a0a0a] p-6 rounded text-left border border-[#333]">
+                    <span class="font-mono text-white font-bold text-[10px] uppercase tracking-widest">Bad</span>
+                    <p class="text-white font-sans text-xl mt-2">Misery = Extreme sadness and pain. It's an interesting contrast!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 16: THE GRAMMAR SWITCH -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 16: Mechanics</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase drop-shadow-[0_0_10px_rgba(0,243,255,0.3)]">The Time Machine</h1>
+            
+            <div class="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-12">
+                
+                <div class="flex flex-col items-center gap-4 shrink-0">
+                    <span class="font-sans font-bold text-lg text-neon-blue uppercase tracking-widest" id="lever-lbl-1">THEN (Past)</span>
+                    <div class="lever-container lever-state-left" id="grammar-lever" onclick="toggleLever()">
+                        <div class="lever-knob"></div>
+                    </div>
+                    <span class="font-sans font-bold text-lg text-neon-pink uppercase tracking-widest opacity-30" id="lever-lbl-2">NOW (Present)</span>
+                    <p class="text-[10px] font-mono text-gray-500 uppercase text-center mt-2">Click to switch</p>
+                </div>
+
+                <div class="flex-1 diner-panel w-full p-10 min-h-[250px] flex items-center justify-center relative overflow-hidden">
+                    <!-- THEN -->
+                    <div class="text-active absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 p-8" id="text-active" style="opacity: 1; transform: translateX(0);">
+                        <p class="font-mono text-3xl text-white mb-4 text-center">"I <u class="text-neon-blue">cried</u> every day."</p>
+                        <span class="font-mono text-white font-bold text-[10px] uppercase tracking-widest border border-neon-blue px-2 py-1 rounded bg-neon-blue/20">Past Simple</span>
+                    </div>
+
+                    <!-- NOW -->
+                    <div class="text-passive absolute inset-0 flex flex-col items-center justify-center transition-all duration-500 p-8" id="text-passive" style="opacity: 0; transform: translateX(20px);">
+                        <p class="font-mono text-3xl text-white mb-4 text-center">"I <u class="text-neon-pink">am smiling</u> today."</p>
+                        <span class="font-mono text-white text-[10px] font-bold uppercase tracking-widest border border-neon-pink bg-neon-pink/20 px-2 py-1 rounded">Present Continuous</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 17: SYNTAX BLUEPRINT -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 17: Structure</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">The Formula</h1>
+            
+            <div class="diner-panel p-10 md:p-14 w-full max-w-5xl mx-auto flex flex-col items-center gap-8 border-t-2 border-[#333]">
+                <div class="flex flex-col md:flex-row gap-4 items-center w-full justify-center">
+                    <div class="bg-[#111] p-6 text-center w-full md:w-5/12 border border-[#333] shadow-[0_0_15px_rgba(0,243,255,0.2)]">
+                        <span class="block text-neon-blue font-mono text-[10px] font-bold uppercase tracking-widest mb-2">Past Simple</span>
+                        <span class="text-2xl font-sans font-bold text-white uppercase">Subject + V2 (-ed)</span>
+                        <p class="text-sm font-mono mt-2 text-gray-400">She played. He met.</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-right-arrow-left text-2xl text-gray-500 hidden md:block"></i>
+                    <i class="fa-solid fa-arrow-down-up-across-line text-2xl text-gray-500 md:hidden"></i>
+                    <div class="bg-[#111] p-6 border border-[#333] rounded text-center w-full md:w-5/12 shadow-[0_0_15px_rgba(255,0,127,0.2)]">
+                        <span class="block text-neon-pink font-mono text-[10px] font-bold uppercase tracking-widest mb-2">Present Continuous</span>
+                        <span class="text-2xl font-sans font-bold text-white uppercase">Be + Verb-ing</span>
+                        <p class="text-xs font-mono mt-2 text-gray-400">She is playing. He is meeting.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 18: SYSTEM CHECK I -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 18</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">System Check I</h1>
+            
+            <div class="diner-panel p-10 md:p-14 w-full max-w-4xl mx-auto text-center border-t-2 border-neon-blue">
+                <p class="font-sans text-3xl text-gray-300 mb-10 leading-relaxed">
+                    "Before, he <span class="text-white border-b-2 border-white px-4 pb-1"> _____ </span> a lot."
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mx-auto">
+                    <button class="btn-cyber" onclick="checkPatch(this, false, 'd1-hub')">
+                        is crying
+                    </button>
+                    <button class="btn-cyber" onclick="checkPatch(this, true, 'd1-hub')">
+                        cried
+                    </button>
+                </div>
+                
+                <div id="d1-hub" class="hidden mt-8 font-mono text-neon-blue text-sm font-bold tracking-widest uppercase">> Correct! "Before" means Past Simple.</div>
+            </div>
+        </section>
+
+        <!-- TRACK 19: SYSTEM CHECK II -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-pink text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 19</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">System Check II</h1>
+            
+            <div class="diner-panel p-10 md:p-14 w-full max-w-4xl mx-auto text-center border-t-2 border-neon-pink">
+                <p class="font-sans text-3xl text-gray-300 mb-10 leading-relaxed">
+                    "But now, he <span class="text-white border-b-2 border-white px-4 pb-1"> _____ </span> to be happy."
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mx-auto">
+                    <button class="btn-neon" onclick="checkPatch(this, true, 'd2-hub')">
+                        is trying
+                    </button>
+                    <button class="btn-neon" onclick="checkPatch(this, false, 'd2-hub')">
+                        tried
+                    </button>
+                </div>
+                
+                <div id="d2-hub" class="hidden mt-8 font-mono text-neon-pink text-sm font-bold tracking-widest uppercase">> Correct! "Now" means Present Continuous.</div>
+            </div>
+        </section>
+
+        <!-- TRACK 20: NARRATIVE SEQUENCER -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 20: Narrative</h2>
+            <h1 class="font-sans font-black text-4xl md:text-5xl text-white mb-6 tracking-widest text-center uppercase">The Video Story</h1>
+            <p class="font-mono text-gray-400 text-xs mb-10 text-center uppercase tracking-widest">Order the events of the video</p>
+
+            <div class="diner-panel p-10 w-full max-w-4xl mx-auto">
+                <div class="flex flex-col gap-4 w-full" id="timeline-container">
+                    <div class="bg-[#0a0a0a] border border-[#27272a] p-6 rounded text-xl font-sans flex items-center justify-between cursor-pointer hover:border-neon-pink transition-colors timeline-item text-gray-400" data-order="3" onclick="selectTimeline(this, '#ff007f')">
+                        <span>She jumps, but she is smiling!</span>
+                        <span class="timeline-number font-sans font-bold text-white bg-neon-pink w-6 h-6 flex items-center justify-center text-sm hidden rounded-sm"></span>
+                    </div>
+                    <div class="bg-[#0a0a0a] border border-[#27272a] p-6 rounded text-xl font-sans flex items-center justify-between cursor-pointer hover:border-neon-blue transition-colors timeline-item text-gray-400" data-order="1" onclick="selectTimeline(this, '#00f3ff')">
+                        <span>First, she cried because of the boy.</span>
+                        <span class="timeline-number font-sans font-bold text-[#0f0f11] bg-neon-blue w-6 h-6 flex items-center justify-center text-sm hidden rounded-sm"></span>
+                    </div>
+                    <div class="bg-[#0a0a0a] border border-[#27272a] p-6 rounded text-xl font-sans flex items-center justify-between cursor-pointer hover:border-white transition-colors timeline-item text-gray-400" data-order="2" onclick="selectTimeline(this, '#ffffff')">
+                        <span>Then, she got a piercing and ran away.</span>
+                        <span class="timeline-number font-sans font-bold text-[#0f0f11] bg-white w-6 h-6 flex items-center justify-center text-sm hidden rounded-sm"></span>
+                    </div>
+                </div>
+            </div>
+            <div id="timeline-hub" class="hidden mt-6 p-4 border-l-4 border-white bg-[#111] font-mono text-gray-400 text-[10px] font-bold w-full max-w-4xl mx-auto text-left tracking-widest uppercase">> Story completed.</div>
+        </section>
+
+        <!-- TRACK 21: VOCAL BOOTH -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-4">Track 21: Pronunciation</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">Vocal Booth</h1>
+            
+            <div class="diner-panel p-10 md:p-14 w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between text-center gap-8 border-t-2 border-[#333]">
+                <div class="w-full md:w-5/12 bg-[#0a0a0a] p-8 rounded border border-[#27272a]">
+                    <span class="block text-gray-500 font-mono text-[10px] font-bold uppercase tracking-widest mb-4">Written</span>
+                    <span class="text-2xl font-bold font-sans text-white tracking-widest uppercase">CRYING</span>
+                </div>
+                <div class="text-4xl text-neon-pink hidden md:block"><i class="fa-solid fa-microphone-lines"></i></div>
+                <div class="w-full md:w-5/12 bg-[#111] p-8 rounded shadow-[0_0_20px_rgba(255,0,127,0.15)] border border-neon-pink">
+                    <span class="block text-neon-pink font-mono text-[10px] font-bold uppercase tracking-widest mb-4">Rock Singer</span>
+                    <span class="text-3xl font-bold font-sans text-white tracking-widest uppercase"><span class="italic">CRYIN'</span></span>
+                </div>
+            </div>
+            <p class="text-gray-400 font-sans mt-10 text-center max-w-2xl text-xl">
+                In rock music and casual speech, we drop the "G" at the end of Continuous verbs. It sounds cooler!
+            </p>
+        </section>
+
+        <!-- TRACK 22: RAPID FIRE -->
+        <section class="slide" id="slide-rapid">
+            <h2 class="font-mono text-black bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-[0.3em] mb-4 rounded-sm inline-block">Challenge</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-6 tracking-widest text-center uppercase">Quick Questions</h1>
+            <p class="font-sans text-gray-400 text-xl mb-10 text-center max-w-2xl">Read the question and answer out loud! You have <strong class="text-neon-pink">15 seconds</strong>!</p>
+
+            <div class="diner-panel p-10 rounded w-full max-w-4xl mx-auto text-center border-4 border-[#27272a] relative overflow-hidden" id="rap-container">
+                <div id="rap-bg-flash" class="absolute inset-0 bg-neon-pink opacity-0 pointer-events-none transition-opacity duration-300"></div>
+                <div class="relative z-10">
+                    <div class="text-5xl mb-6 text-gray-500 inline-block p-4"><i class="fa-solid fa-stopwatch"></i></div>
+                    <p class="font-sans font-bold text-3xl md:text-4xl text-white mb-10 h-24 flex items-center justify-center" id="rap-q">"What did you do yesterday?"</p>
+                    
+                    <div class="w-full h-2 bg-black mb-8 overflow-hidden rounded border border-[#333]">
+                        <div id="rap-timer" class="h-full bg-neon-pink w-full transition-all linear shadow-[0_0_10px_rgba(255,0,127,0.8)]"></div>
+                    </div>
+
+                    <button id="rap-btn" onclick="startRapid()" class="btn-neon px-10 py-4 text-xl">Start</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 23: VOICE NOTE -->
+        <section class="slide">
+            <h2 class="font-mono text-[#0f0f11] bg-neon-blue px-2 py-1 text-[10px] font-bold uppercase tracking-[0.3em] mb-4 rounded-sm inline-block">Roleplay</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">The Payphone Call</h1>
+
+            <div class="w-full max-w-[340px] mx-auto bg-black rounded border-4 border-[#27272a] h-[550px] shadow-[0_20px_50px_rgba(0,0,0,0.9)] relative flex flex-col overflow-hidden">
+                <div class="bg-[#111] p-4 text-center border-b border-[#27272a] flex justify-between items-center">
+                    <span class="font-sans font-bold text-neon-pink text-xs animate-pulse"><i class="fa-solid fa-circle text-[8px] mr-1"></i>REC</span>
+                    <p class="font-sans font-bold text-white text-sm uppercase tracking-wider">Voice Memo</p>
+                    <i class="fa-solid fa-phone text-gray-500"></i>
+                </div>
+                
+                <div class="flex-1 p-8 flex flex-col justify-center text-center bg-[#0a0a0a] relative">
+                    <p class="font-sans font-bold text-gray-300 text-lg mb-6 leading-relaxed relative z-10">Record a short audio to a friend. Tell them how your Ex changed.</p>
+                    <div class="bg-[#111] p-4 border border-[#27272a] rounded-sm relative z-10 text-left">
+                        <p class="font-mono text-gray-500 text-[10px] uppercase font-bold tracking-widest mb-2">Instructions:</p>
+                        <p class="font-sans text-sm text-white">1. Say what they did <strong class="text-neon-blue">THEN</strong> (Past Simple).</p>
+                        <p class="font-sans text-sm text-white mt-1">2. Say what they are doing <strong class="text-neon-pink">NOW</strong> (Present Continuous).</p>
+                        <p class="font-sans text-xs text-gray-500 mt-2">Ex: "Before, he called me. Now, he is ignoring me."</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#111] p-6 border-t border-[#27272a] flex flex-col items-center justify-center h-40 relative">
+                    <button id="vn-btn" onmousedown="startVN()" onmouseup="stopVN()" onmouseleave="stopVN()" ontouchstart="startVN()" ontouchend="stopVN()" class="w-20 h-20 rounded-full bg-neon-pink flex items-center justify-center text-white text-3xl transition-transform active:scale-95 border-4 border-[#1a1a1c] shadow-[0_0_20px_rgba(255,0,127,0.5)]">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+
+                    <div id="vn-overlay" class="absolute inset-0 bg-[#0a0a0a] flex flex-col items-center justify-center gap-4 opacity-0 pointer-events-none transition-opacity px-6 border-t border-[#222]">
+                        <span class="font-sans font-bold text-xl text-neon-pink uppercase tracking-widest rec-glow px-3 py-1 rounded">Recording</span>
+                        <div class="w-full h-1 bg-[#1a1a1c] overflow-hidden">
+                            <div id="vn-prog" class="h-full bg-neon-pink w-0"></div>
+                        </div>
+                        <span id="vn-time" class="font-mono font-bold text-neon-pink text-sm">0:00 / 0:45</span>
+                    </div>
+                </div>
+            </div>
+            <div id="vn-hub" class="hidden mt-6 text-center font-mono text-gray-500 text-xs font-bold tracking-widest uppercase animate-pulse">> Message Sent.</div>
+        </section>
+
+        <!-- TRACK 24: THE CROSSROADS -->
+        <section class="slide">
+            <h2 class="font-mono text-black bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-[0.3em] mb-2 text-center rounded-sm inline-block">The Choice</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">The Apology</h1>
+
+            <div class="w-full max-w-5xl mx-auto flex flex-col md:flex-row gap-6 items-stretch h-full min-h-[400px]">
+                <div class="md:w-1/3 diner-panel p-8 text-center flex flex-col justify-center border-t-2 border-[#333]">
+                    <i class="fa-solid fa-heart-crack text-5xl text-gray-500 mb-6"></i>
+                    <p class="font-sans font-bold text-xl text-white mb-6">Your Ex is crying and says they are sorry. What do you do?</p>
+                    <p class="font-mono text-[10px] text-gray-500 font-bold uppercase tracking-widest">Choose and explain!</p>
+                </div>
+
+                <div class="md:w-2/3 flex flex-col gap-4 relative" id="cross-options">
+                    <button onclick="selectPath('neon-blue')" class="flex-1 bg-[#111] border border-[#27272a] rounded border-l-4 border-l-neon-blue flex flex-col justify-center p-8 text-left group hover:bg-[#1a1a1c] transition-colors">
+                        <h3 class="font-sans font-black text-3xl text-white mb-2 group-hover:drop-shadow-[0_0_10px_rgba(0,243,255,0.8)] transition-all uppercase">Second Chance</h3>
+                        <p class="font-sans text-gray-400">Forgive them. Everyone makes mistakes. Maybe things will be different now.</p>
+                    </button>
+                    <button onclick="selectPath('neon-pink')" class="flex-1 bg-[#111] border border-[#27272a] rounded border-l-4 border-l-neon-pink flex flex-col justify-center p-8 text-left group hover:bg-[#1a1a1c] transition-colors">
+                        <h3 class="font-sans font-black text-3xl text-white mb-2 group-hover:text-neon-pink transition-colors uppercase">Block and Move On</h3>
+                        <p class="font-sans text-gray-400">Say "Goodbye". You suffered too much in the past, and you are happy now.</p>
+                    </button>
+                </div>
+
+                <div class="md:w-2/3 hidden diner-panel rounded flex-col items-center justify-center p-10 border-t-4" id="cross-timer">
+                    <h3 class="font-sans font-black text-3xl text-white mb-6 tracking-widest uppercase" id="ct-title">Why?</h3>
+                    <div class="w-full h-2 bg-black rounded mb-8 overflow-hidden shadow-inner border border-[#333]">
+                        <div id="ct-bar" class="h-full w-full transition-all linear"></div>
+                    </div>
+                    <p class="font-mono text-5xl font-bold text-white" id="ct-clock">0:30</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK 25: PLATINUM RECORD -->
+        <section class="slide">
+            <h2 class="font-mono text-neon-blue text-[10px] font-bold uppercase tracking-[0.3em] mb-2 text-center">Track 25</h2>
+            <h1 class="font-sans font-black text-4xl md:text-6xl text-white mb-10 tracking-widest text-center uppercase">Rock Star</h1>
+            <div class="text-center relative z-20 flex flex-col items-center justify-center h-full">
+                <div class="relative mb-12">
+                    <div class="absolute inset-0 bg-neon-pink rounded-full blur-[60px] opacity-20 w-64 h-64"></div>
+                    <div class="w-72 h-72 rounded-full border-[10px] border-[#27272a] flex flex-col items-center justify-center bg-[#0a0a0a] shadow-[0_0_50px_rgba(255,0,127,0.3)] relative z-10 vinyl-spin">
+                        <div class="absolute inset-2 rounded-full border border-white/5"></div>
+                        <div class="absolute inset-6 rounded-full border border-white/5"></div>
+                        <div class="w-24 h-24 rounded-full bg-[#111] border-4 border-[#27272a] flex flex-col items-center justify-center shadow-inner z-20 overflow-hidden relative">
+                            <img src="https://akamai.sscdn.co/uploadfile/letras/albuns/1/6/1/4/2021664571093.jpg" class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-screen grayscale">
+                            <div class="w-4 h-4 rounded-full bg-black relative z-30 border border-white/20"></div>
+                        </div>
+                    </div>
+                </div>
+                <h1 class="text-5xl lg:text-7xl font-sans font-black mb-4 tracking-tighter text-white uppercase drop-shadow-[0_0_15px_rgba(255,0,127,0.5)]">Platinum Record</h1>
+                <p class="text-xl text-gray-400 font-sans font-bold mb-12">"You mastered the story."</p>
+                <div class="flex gap-4">
+                    <button onclick="rate(1)" class="star text-4xl opacity-30 hover:opacity-100 transition-all cursor-pointer grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rate(2)" class="star text-4xl opacity-30 hover:opacity-100 transition-all cursor-pointer grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rate(3)" class="star text-4xl opacity-30 hover:opacity-100 transition-all cursor-pointer grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rate(4)" class="star text-4xl opacity-30 hover:opacity-100 transition-all cursor-pointer grayscale hover:grayscale-0">⭐</button>
+                    <button onclick="rate(5)" class="star text-4xl opacity-30 hover:opacity-100 transition-all cursor-pointer grayscale hover:grayscale-0">⭐</button>
+                </div>
+                <button onclick="location.reload()" class="mt-12 px-10 py-4 btn-neon">Eject Tape</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- PLAYER CONTROLS (Footer) -->
+    <footer class="h-[100px] bg-[#0a0a0a] border-t border-[#27272a] fixed bottom-0 w-full z-40 flex items-center justify-between px-6 lg:px-8 shadow-[0_-10px_30px_rgba(0,0,0,0.9)]">
+        <div class="flex items-center gap-4 w-1/3">
+            <div class="w-14 h-14 rounded bg-[#111] border border-[#333] hidden md:flex items-center justify-center shadow-[0_0_10px_rgba(0,0,0,0.8)] overflow-hidden">
+                <img src="https://akamai.sscdn.co/uploadfile/letras/albuns/1/6/1/4/2021664571093.jpg" alt="Cover" class="w-full h-full object-cover filter contrast-125 grayscale hover:grayscale-0 transition-all">
+            </div>
+            <div>
+                <h4 class="font-sans font-bold text-white text-lg tracking-wider uppercase">Cryin'</h4>
+                <p class="text-gray-500 text-[10px] font-mono uppercase font-bold tracking-widest">Wolffy A2</p>
+            </div>
+        </div>
+
+        <div class="flex flex-col items-center w-1/3 gap-1">
+            <div class="flex items-center gap-6 md:gap-8">
+                <button onclick="prevSlide()" id="btn-prev" class="text-gray-600 hover:text-white transition-colors disabled:opacity-30"><i class="fa-solid fa-backward-step text-xl"></i></button>
+                <button onclick="togglePlay(this)" class="w-12 h-12 rounded-full bg-[#111] border border-[#333] text-white flex items-center justify-center hover:border-neon-pink hover:text-neon-pink transition-all shadow-[0_0_10px_rgba(0,0,0,0.5)]"><i id="icon-play" class="fa-solid fa-play ml-1 hidden"></i><i id="icon-pause" class="fa-solid fa-pause"></i></button>
+                <button onclick="nextSlide()" id="btn-next" class="text-gray-600 hover:text-white transition-colors disabled:opacity-30"><i class="fa-solid fa-forward-step text-xl"></i></button>
+            </div>
+            <div class="w-full max-w-xs flex items-center gap-2">
+                <span class="text-[9px] font-mono text-gray-600" id="cur-step">01</span>
+                <div class="flex-1 h-1 bg-[#141414] rounded overflow-hidden">
+                    <div id="prog-bar" class="h-full bg-neon-pink w-0 transition-all duration-300"></div>
+                </div>
+                <span class="text-[9px] font-mono text-gray-600">25</span>
+            </div>
+        </div>
+
+        <div class="w-1/3 flex justify-end gap-4">
+            <button onclick="toggleTeacher()" class="bg-[#111] border border-[#333] w-10 h-10 md:w-12 md:h-12 rounded flex items-center justify-center text-gray-500 hover:text-white transition-colors">
+                <i class="fa-solid fa-guitar text-sm"></i>
+            </button>
+            <button onclick="toggleFS()" class="bg-[#111] border border-[#333] w-10 h-10 md:w-12 md:h-12 rounded hidden md:flex items-center justify-center text-gray-500 hover:text-white transition-colors">
+                <i class="fa-solid fa-expand text-sm"></i>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        let current = 0;
+        const slides = document.querySelectorAll('.slide');
+        
+        function updateStage() {
+            slides.forEach(s => s.classList.remove('active'));
+            slides[current].classList.add('active');
+            
+            document.getElementById('cur-step').innerText = (current + 1).toString().padStart(2, '0');
+            document.getElementById('prog-bar').style.width = `${(current / (slides.length - 1)) * 100}%`;
+            document.getElementById('btn-prev').disabled = current === 0;
+            document.getElementById('btn-next').disabled = current === slides.length - 1;
+            document.getElementById('stage').scrollTop = 0;
+            
+            clearInterval(rapInt); clearInterval(vnInt); clearInterval(crossInt);
+        }
+
+        function nextSlide() { if(current < slides.length - 1) { current++; updateStage(); } }
+        function prevSlide() { if(current > 0) { current--; updateStage(); } }
+        function toggleFS() { if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
+
+        let isPlaying = true;
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
+            document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
+            document.querySelectorAll('.vinyl-spin').forEach(el => el.classList.toggle('paused', !isPlaying));
+        }
+
+        function toggleTeacher() { document.getElementById('teacher-panel').classList.toggle('open'); }
+        
+        function praise(txt) {
+            toggleTeacher();
+            const ov = document.getElementById('praise-overlay');
+            const pt = document.getElementById('praise-text');
+            pt.innerText = txt;
+            ov.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => pt.classList.replace('scale-50', 'scale-100'), 50);
+            shootConfetti();
+            setTimeout(() => { 
+                pt.classList.replace('scale-100', 'scale-50'); 
+                ov.classList.add('opacity-0', 'pointer-events-none'); 
+            }, 2000);
+        }
+
+        function vibe(btn, text) {
+            document.getElementById('vibe-hub').classList.remove('hidden');
+            document.querySelectorAll('.btn-outline').forEach(b => {
+                b.classList.remove('border-neon-pink');
+            });
+            btn.classList.add('border-neon-pink');
+            shootConfetti(0.5);
+        }
+
+        function checkTrivia(btn, isCorrect) {
+            const btns = btn.parentElement.querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            if(isCorrect) {
+                btn.style.borderColor = '#ff007f';
+                btn.querySelector('span').classList.replace('text-gray-400', 'text-white');
+                document.getElementById('trivia-hub').classList.remove('hidden');
+                shootConfetti();
+            } else {
+                btn.classList.add('shake');
+                btn.style.borderColor = '#ff007f';
+            }
+        }
+
+        // --- NEW MECHANIC: MATCH THE TAPE (Active Vocabulary) ---
+        let activeVocabWord = null;
+        let activeVocabBtn = null;
+
+        function pickVocab(btn, word) {
+            // Deselect previous
+            if(activeVocabBtn) activeVocabBtn.classList.remove('selected');
+            
+            // If clicking the same one again, deselect
+            if(activeVocabWord === word) {
+                activeVocabWord = null;
+                activeVocabBtn = null;
+                return;
+            }
+            
+            activeVocabWord = word;
+            activeVocabBtn = btn;
+            btn.classList.add('selected');
+        }
+
+        function dropVocab(zone, targetWord, hubId, title, def, question) {
+            if(zone.classList.contains('matched')) return; // Already matched
+            
+            if(!activeVocabWord) {
+                // Must select a tape first
+                zone.classList.add('shake');
+                setTimeout(() => zone.classList.remove('shake'), 400);
+                return;
+            }
+
+            if(activeVocabWord === targetWord) {
+                // Match!
+                zone.classList.add('matched');
+                zone.querySelector('.drop-slot').innerText = targetWord;
+                activeVocabBtn.classList.remove('selected');
+                activeVocabBtn.classList.add('used');
+                activeVocabWord = null;
+                activeVocabBtn = null;
+
+                // Show Hub Data
+                const hub = document.getElementById(hubId);
+                const titleNum = hubId.split('-')[2];
+                document.getElementById(`hub-title-${titleNum}`).innerText = title;
+                document.getElementById(`hub-def-${titleNum}`).innerText = def;
+                document.getElementById(`hub-q-${titleNum}`).innerText = ">> " + question;
+                hub.classList.remove('hidden');
+                
+                shootConfetti();
+            } else {
+                // Wrong Match
+                zone.classList.add('shake');
+                setTimeout(() => zone.classList.remove('shake'), 400);
+            }
+        }
+        // ---------------------------------------------------------
+
+        function checkTF(btn, isCorrect, hub) {
+            const btns = btn.parentElement.querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            if(isCorrect) {
+                btn.style.background = '#00f3ff';
+                btn.style.color = '#0f0f11';
+                document.getElementById(hub).classList.remove('hidden');
+                shootConfetti();
+            } else {
+                btn.classList.add('shake');
+                btn.style.borderColor = '#ff007f';
+                btn.style.color = '#ff007f';
+            }
+        }
+
+        function hackLyric(el, hubId) {
+            el.closest('.slide').querySelectorAll('.lyric-hl').forEach(h => h.classList.remove('active'));
+            el.closest('.slide').querySelectorAll('[id^="lh-"]').forEach(h => h.classList.add('hidden'));
+            
+            el.classList.add('active');
+            document.getElementById(hubId).classList.remove('hidden');
+            shootConfetti(0.5);
+        }
+
+        // MECHANICS: THE TIME MACHINE (Grammar)
+        function toggleLever() {
+            const container = document.getElementById('grammar-lever');
+            const activeText = document.getElementById('text-active');
+            const passiveText = document.getElementById('text-passive');
+            const lbl1 = document.getElementById('lever-lbl-1');
+            const lbl2 = document.getElementById('lever-lbl-2');
+
+            if(container.classList.contains('lever-state-left')) {
+                container.classList.replace('lever-state-left', 'lever-state-right');
+                activeText.style.opacity = '0'; activeText.style.transform = 'translateX(-20px)';
+                passiveText.style.opacity = '1'; passiveText.style.transform = 'translateX(0)';
+                lbl1.classList.add('opacity-30'); lbl2.classList.remove('opacity-30');
+                shootConfetti();
+            } else {
+                container.classList.replace('lever-state-right', 'lever-state-left');
+                passiveText.style.opacity = '0'; passiveText.style.transform = 'translateX(20px)';
+                activeText.style.opacity = '1'; activeText.style.transform = 'translateX(0)';
+                lbl2.classList.add('opacity-30'); lbl1.classList.remove('opacity-30');
+            }
+        }
+
+        function checkPatch(btn, isCorrect, hub) {
+            const btns = btn.parentElement.querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            if(isCorrect) {
+                btn.style.color = '#fff';
+                document.getElementById(hub).classList.remove('hidden');
+                shootConfetti();
+            } else {
+                btn.classList.add('shake');
+            }
+        }
+
+        let tlClick = 0;
+        const tlExp = [1, 2, 3];
+        function selectTimeline(btn, colorStr) {
+            if(btn.style.borderColor === 'rgb(248, 250, 252)' || btn.style.borderColor === 'rgb(0, 243, 255)' || btn.style.borderColor === 'rgb(255, 0, 127)') return; // Already selected
+            const ord = parseInt(btn.getAttribute('data-order'));
+            
+            if(ord === tlExp[tlClick]) {
+                tlClick++;
+                btn.style.borderColor = colorStr;
+                btn.style.color = '#f8fafc';
+                const num = btn.querySelector('.timeline-number');
+                num.innerText = tlClick;
+                num.classList.remove('hidden');
+                if(tlClick === 3) { document.getElementById('timeline-hub').classList.remove('hidden'); shootConfetti(); }
+            } else {
+                btn.classList.add('shake');
+                setTimeout(() => {
+                    btn.classList.remove('shake');
+                }, 400);
+            }
+        }
+
+        const rapQ = [
+            "What did you do yesterday?",
+            "What are you doing right now?",
+            "Where did you meet your best friend?"
+        ];
+        let rapIdx = 0; let rapInt;
+        function startRapid() {
+            document.getElementById('rap-btn').style.display = 'none';
+            document.getElementById('rap-container').style.borderColor = '#ff007f';
+            document.getElementById('rap-container').classList.add('shadow-[0_0_30px_rgba(255,0,127,0.3)]');
+            runRapRound();
+        }
+        function runRapRound() {
+            if(rapIdx >= rapQ.length) {
+                document.getElementById('rap-q').innerText = "DONE!";
+                document.getElementById('rap-q').classList.replace('text-white', 'text-neon-pink');
+                document.getElementById('rap-timer').style.width = '0%';
+                shootConfetti(2);
+                return;
+            }
+            document.getElementById('rap-q').innerText = '"' + rapQ[rapIdx] + '"';
+            
+            const flash = document.getElementById('rap-bg-flash');
+            flash.classList.remove('opacity-0');
+            setTimeout(() => flash.classList.add('opacity-0'), 150);
+
+            let w = 100; const bar = document.getElementById('rap-timer');
+            clearInterval(rapInt);
+            rapInt = setInterval(() => {
+                w -= (100/150);
+                bar.style.width = w + '%';
+                if(w <= 0) { clearInterval(rapInt); rapIdx++; runRapRound(); }
+            }, 100);
+        }
+
+        let vnInt; let vnSecs = 45;
+        function startVN() {
+            const btn = document.getElementById('vn-btn');
+            btn.style.background = '#0f0f11';
+            btn.style.color = '#ff007f';
+            btn.style.borderColor = '#ff007f';
+            document.getElementById('vn-overlay').classList.remove('opacity-0', 'pointer-events-none');
+            vnSecs = 45;
+            document.getElementById('vn-time').innerText = `0:${vnSecs.toString().padStart(2,'0')} / 0:45`;
+            
+            vnInt = setInterval(() => {
+                vnSecs--;
+                document.getElementById('vn-time').innerText = `0:${vnSecs.toString().padStart(2,'0')} / 0:45`;
+                document.getElementById('vn-prog').style.width = `${((45-vnSecs)/45)*100}%`;
+                if(vnSecs <= 0) stopVN();
+            }, 1000);
+        }
+        function stopVN() {
+            clearInterval(vnInt);
+            const btn = document.getElementById('vn-btn');
+            btn.style.background = '#ff007f';
+            btn.style.color = '#fff';
+            btn.style.borderColor = '#1a1a1c';
+            document.getElementById('vn-overlay').classList.add('opacity-0', 'pointer-events-none');
+            if(vnSecs < 42) { document.getElementById('vn-hub').classList.remove('hidden'); shootConfetti(); }
+        }
+
+        let crossInt;
+        function selectPath(color) {
+            document.getElementById('cross-options').style.display = 'none';
+            const tmr = document.getElementById('cross-timer');
+            tmr.classList.replace('hidden', 'flex');
+            tmr.style.borderTopColor = color === 'neon-blue' ? '#00f3ff' : '#ff007f';
+            tmr.style.boxShadow = `0 0 30px ${color === 'neon-blue' ? 'rgba(0,243,255,0.3)' : 'rgba(255,0,127,0.3)'}`;
+            
+            let w = 100; let secs = 30;
+            const bar = document.getElementById('ct-bar');
+            bar.style.backgroundColor = color === 'neon-blue' ? '#00f3ff' : '#ff007f';
+            
+            crossInt = setInterval(() => {
+                w -= (100/300); bar.style.width = w + '%';
+                if(w % (100/30) < (100/300)) { secs--; document.getElementById('ct-clock').innerText = `0:${secs.toString().padStart(2,'0')}`; }
+                if(w <= 0) { 
+                    clearInterval(crossInt); 
+                    document.getElementById('ct-title').innerText = "DONE!"; 
+                    document.getElementById('ct-clock').style.color = color === 'neon-blue' ? '#00f3ff' : '#ff007f';
+                    shootConfetti(); 
+                }
+            }, 100);
+        }
+
+        function rate(stars) {
+            document.querySelectorAll('.star').forEach((s, i) => {
+                if(i < stars) s.classList.remove('opacity-30', 'grayscale');
+                else s.classList.add('opacity-30', 'grayscale');
+            });
+            shootConfetti();
+        }
+
+        function shootConfetti(sec=1) {
+            if (typeof confetti !== 'function') return;
+            var duration = sec * 1000; var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff007f', '#00f3ff', '#ffffff'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff007f', '#00f3ff', '#ffffff'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        window.onload = updateStage;
+    </script>
+</body>
+</html>
